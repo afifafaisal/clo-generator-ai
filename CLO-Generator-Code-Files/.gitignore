@@ -1,0 +1,20 @@
+# Python
+env/
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment variables (contains API keys!)
+.env
+
+# Node
+frontend/node_modules/
+frontend/.next/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

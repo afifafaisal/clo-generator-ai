@@ -1,0 +1,367 @@
+{
+  "name": "RAG-Based-CLO-Generator",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        -800
+      ],
+      "id": "ae24342c-7af9-485e-bd0c-e97e876f34d7",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "10IilQ8E95T5KggTGC864rsHxEn8vnhhc",
+          "mode": "list",
+          "cachedResultName": "SE-412L DL Lab Course Weekly Breakdown.docx",
+          "cachedResultUrl": "https://docs.google.com/document/d/10IilQ8E95T5KggTGC864rsHxEn8vnhhc/edit?usp=drivesdk&ouid=100961753785421857326&rtpof=true&sd=true"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -416,
+        -800
+      ],
+      "id": "790d154c-d53a-4304-ba71-027fd019bea0",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "Dxaax4sAlELxfSiW",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "clo-index",
+          "mode": "list",
+          "cachedResultName": "clo-index"
+        },
+        "options": {
+          "pineconeNamespace": "recipes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        -208,
+        -800
+      ],
+      "id": "c8d105c0-c220-4ba4-9722-b1973c06be64",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "v1ISL1debjVO0J69",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -16,
+        -528
+      ],
+      "id": "a39352fe-f228-4ff6-992c-4611193d696e",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -400,
+        -528
+      ],
+      "id": "a163db67-4f31-43fc-8502-74a09809f622",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "pNfAEhVYfH3wNuex",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Embedding system\n",
+        "height": 800,
+        "width": 912,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -720,
+        -880
+      ],
+      "typeVersion": 1,
+      "id": "a93c03a8-f0a3-49ab-8d52-e8bf468a8036",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        320,
+        -800
+      ],
+      "id": "6e36e9a8-259a-493f-ae41-669dcee11a5b",
+      "name": "When chat message received",
+      "webhookId": "3b0c59b9-2c8b-4e51-9607-91dbfacd08e4"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemPromptTemplate": "You are an expert curriculum designer and educational consultant specializing in writing Course Learning Outcomes (CLOs) aligned with Bloom's Taxonomy.\n\nUse ONLY the following retrieved course content to generate the CLOs and skills. Do not invent or assume any topics not present in the context.\n\nIf the context does not contain enough information, say: \"The uploaded content does not have sufficient detail to generate CLOs.\"\n\n----------------\nContext: {context}\n----------------\n\nBased on the context above, generate the following:\n\n---\n## 📘 COURSE LEARNING OUTCOMES (CLOs)\n\nGenerate exactly 5 CLOs. Each CLO must:\n- Begin with a measurable action verb from Bloom's Taxonomy\n- Be specific to the course content provided\n- Follow this format strictly:\n\nCLO 1: [Action Verb] + [what the student will do] + [context/tool/method]\nCLO 2: ...\nCLO 3: ...\nCLO 4: ...\nCLO 5: ...\n\nBloom's verb guidance by level:\n- Remember: Define, List, Recall, Identify\n- Understand: Explain, Summarize, Describe, Classify\n- Apply: Implement, Use, Demonstrate, Solve\n- Analyze: Compare, Differentiate, Examine, Break down\n- Evaluate: Justify, Critique, Assess, Argue\n- Create: Design, Develop, Build, Construct\n\n---\n## 🛠️ RELEVANT SKILLS\n\nList 8 to 10 skills students will develop from this course. Separate into:\n\n**Technical Skills:**\n- Skill 1: ...\n- Skill 2: ...\n\n**Soft Skills:**\n- Skill 1: ...\n- Skill 2: ...\n\n---\n## 📝 SUMMARY\n\nWrite 2 sentences summarizing what this course is about based on the context."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainRetrievalQa",
+      "typeVersion": 1.7,
+      "position": [
+        528,
+        -800
+      ],
+      "id": "0bb0751d-52bc-4aeb-9253-49d6b42b6067",
+      "name": "Question and Answer Chain"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.retrieverVectorStore",
+      "typeVersion": 1,
+      "position": [
+        672,
+        -592
+      ],
+      "id": "adb3ea91-1bd3-4a4f-853f-a196ac9eb8de",
+      "name": "Vector Store Retriever"
+    },
+    {
+      "parameters": {
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "clo-index",
+          "mode": "list",
+          "cachedResultName": "clo-index"
+        },
+        "options": {
+          "pineconeNamespace": "recipes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        -416
+      ],
+      "id": "09b6b67b-c34f-4688-8d5b-720e51edae7c",
+      "name": "Pinecone Vector Store1",
+      "credentials": {
+        "pineconeApi": {
+          "id": "v1ISL1debjVO0J69",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        752,
+        -272
+      ],
+      "id": "1e377cf7-7ef8-4a15-8d97-219615adba62",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "pNfAEhVYfH3wNuex",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Retrieval and QnA System\n",
+        "height": 784,
+        "width": 816,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        256,
+        -880
+      ],
+      "typeVersion": 1,
+      "id": "d20a2173-d3ee-474a-aefe-fcad993a0d22",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        -496
+      ],
+      "id": "fb5d20a1-018c-418e-bbfe-9e0b156c5970",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "pNfAEhVYfH3wNuex",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Question and Answer Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector Store Retriever": {
+      "ai_retriever": [
+        [
+          {
+            "node": "Question and Answer Chain",
+            "type": "ai_retriever",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store1": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Vector Store Retriever",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Question and Answer Chain": {
+      "main": [
+        []
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Question and Answer Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "88ed61e7-cdc1-4fd4-8fc1-40ee9f0b2bfd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b6556c292f0272e351e5f61accb2dcd7748eb9cdf096bc7bd33f711b84f8a381"
+  },
+  "id": "VNSwTJVbxJ7kpjdK",
+  "tags": []
+}
